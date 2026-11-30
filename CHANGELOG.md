@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-11-30
+
+- Increase required CLI version to 3.28.3
+
 ## [3.2.0] - 2026-11-25
 
 - Add scan scope selector: Project, Diff (between two revisions or the local directory) and File
