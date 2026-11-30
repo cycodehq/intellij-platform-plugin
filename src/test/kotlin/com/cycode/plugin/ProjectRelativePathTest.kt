@@ -14,12 +14,6 @@ class ProjectRelativePathTest {
     }
 
     @Test
-    fun pathWithoutTheLeadingSlashIsMadeRelative() {
-        // seen in IaC detections: "Users/me/git/NodeGoat/Dockerfile"
-        assertEquals("Dockerfile", toProjectRelativePath("Users/me/git/NodeGoat/Dockerfile", root))
-    }
-
-    @Test
     fun alreadyRelativePathIsKept() {
         assertEquals("src/app.js", toProjectRelativePath("src/app.js", root))
     }

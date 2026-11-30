@@ -1,6 +1,7 @@
 package com.cycode.plugin.cli.models.scanResult.sast
 
 import com.cycode.plugin.cli.models.scanResult.ScanDetectionDetailsBase
+import com.cycode.plugin.cli.models.scanResult.restoreLeadingSlash
 
 data class SastDetectionDetails(
     val externalScannerId: String,
@@ -19,7 +20,7 @@ data class SastDetectionDetails(
     val customRemediationGuidelines: String?,
 ) : ScanDetectionDetailsBase {
     override fun getFilepath(): String {
-        return if (filePath.startsWith("/")) filePath else "/$filePath"
+        return restoreLeadingSlash(filePath)
     }
 
     override fun getLineNumber(): Int {

@@ -63,24 +63,17 @@ fun openDetectionInFile(project: Project, node: AbstractNode) {
 /**
  * The path to show in the tree: relative to the project root where the file is inside it.
  *
- * Never throws. Results do not always come back as absolute paths: IaC detections can lack the leading slash
- * ("Users/me/project/Dockerfile"), and a project without a base path has no root to be relative to. A path that
- * cannot be made relative is shown as it is.
+ * Display only, and never throws. A project without a base path has no root to be relative to, and a path on
+ * another root (e.g. another drive) cannot be made relative. Such a path is shown as it is. Fixing the shape of a
+ * detection's path is the job of the detection model (see `restoreLeadingSlash`), not of this helper.
  */
 fun toProjectRelativePath(filePath: String, projectRoot: File): String {
     if (!projectRoot.isAbsolute) return filePath
 
-    var file = File(filePath)
-    if (!file.isAbsolute) {
-        val rooted = File("/$filePath")
-        if (!rooted.startsWith(projectRoot)) return filePath
-        file = rooted
-    }
-
     return try {
-        file.relativeTo(projectRoot).path
+        File(filePath).relativeTo(projectRoot).path
     } catch (e: IllegalArgumentException) {
-        // different roots (e.g. another drive)
+        // different roots (e.g. a relative path, or another drive)
         filePath
     }
 }
