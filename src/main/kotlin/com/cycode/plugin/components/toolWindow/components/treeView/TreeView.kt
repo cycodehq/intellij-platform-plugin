@@ -25,11 +25,8 @@ import com.intellij.ui.SideBorder
 import com.intellij.ui.AnimatedIcon
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.treeStructure.Tree
-import java.awt.AWTEvent
 import java.awt.Dimension
-import java.awt.EventQueue
 import java.awt.GridLayout
-import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.io.File
 import javax.swing.JComponent
@@ -67,7 +64,17 @@ class TreeView(
     init {
         createNodes(dummyRootNode)
 
-        tree = Tree(model)
+        tree = object : Tree(model) {
+            override fun processMouseEvent(e: MouseEvent) {
+                // a right click only opens the context menu: the tree must not select the row, or the finding
+                // would open before the menu is shown, and a left click on that row afterwards would open nothing
+                if (SwingUtilities.isRightMouseButton(e)) {
+                    if (e.id == MouseEvent.MOUSE_PRESSED) showContextMenu(e)
+                    return
+                }
+                super.processMouseEvent(e)
+            }
+        }
         tree.isRootVisible = false
         // lets the platform animate the spinner of a running scan in the renderer, only while one is shown
         tree.putClientProperty(AnimatedIcon.ANIMATION_IN_RENDERER_ALLOWED, true)
@@ -75,7 +82,6 @@ class TreeView(
 
         tree.selectionModel.selectionMode = TreeSelectionModel.SINGLE_TREE_SELECTION
         tree.addTreeSelectionListener(this)  // we want to listen for when the user selects a node
-        tree.addMouseListener(createMouseListeners())
 
         val minimumSize = Dimension(400, 100)
 
@@ -97,33 +103,15 @@ class TreeView(
 
     override fun valueChanged(e: TreeSelectionEvent) {
         if (tree.getLastSelectedPathComponent() == null) return
-        // a right click selects the row too, but it only opens the context menu: open nothing before it is shown
-        if (isRightClick(EventQueue.getCurrentEvent())) return
-
         val node = tree.getLastSelectedPathComponent() as DefaultMutableTreeNode
 
         openDetectionInFile(project, node.userObject as AbstractNode)
         openDetection(node.userObject as AbstractNode)
     }
 
-    private fun isRightClick(event: AWTEvent?) =
-        event is MouseEvent && (event.isPopupTrigger || SwingUtilities.isRightMouseButton(event))
-
-    private fun createMouseListeners(): MouseAdapter {
-        val treeView = this
-
-        return object : MouseAdapter() {
-            override fun mousePressed(e: MouseEvent) {
-                val selRow: Int = tree.getRowForLocation(e.x, e.y)
-                val selPath: TreePath? = tree.getPathForLocation(e.x, e.y)
-                if (selRow != -1 && selPath != null) {
-                    // single right mouse click
-                    if (e.button == MouseEvent.BUTTON3 && e.clickCount == 1) {
-                        DetectionNodeContextMenu(treeView, project, selPath).showPopup(e)
-                    }
-                }
-            }
-        }
+    private fun showContextMenu(e: MouseEvent) {
+        val selPath: TreePath = tree.getPathForLocation(e.x, e.y) ?: return
+        DetectionNodeContextMenu(this, project, selPath).showPopup(e)
     }
 
     /** Called when a finding is picked in the tree; the owner decides what is shown for it. */

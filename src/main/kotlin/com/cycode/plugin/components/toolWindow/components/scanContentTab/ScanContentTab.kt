@@ -97,7 +97,7 @@ class ScanContentTab(private val stacked: Boolean) : Component<CycodeService>() 
         diffRefs(service.project).refreshGitRepositoryState()
 
         val scopeComponents = mutableListOf<JComponent>()
-        addScopeControls(service, !stacked, scopeComponents)
+        addScopeControls(service, scopeComponents)
         val buttons = CycodeTemporaryStateService.SCAN_TYPES_IN_ORDER.map { createScanButton(service, it) }
         val footer = listOf<JComponent>(
             createWrappedHtmlPane(CycodeBundle.message("scanTabOnSaveTip")),
@@ -254,7 +254,7 @@ class ScanContentTab(private val stacked: Boolean) : Component<CycodeService>() 
         }
     }
 
-    private fun addScopeControls(service: CycodeService, horizontal: Boolean, out: MutableList<JComponent>) {
+    private fun addScopeControls(service: CycodeService, out: MutableList<JComponent>) {
         val effectiveScope = scanScope(service.project).getEffectiveScanScope()
 
         out.add(createClickableLabel(CycodeBundle.message("scanScopeLabel")))
