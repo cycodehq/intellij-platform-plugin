@@ -105,8 +105,7 @@ class TreeView(
         if (tree.getLastSelectedPathComponent() == null) return
         val node = tree.getLastSelectedPathComponent() as DefaultMutableTreeNode
 
-        openDetectionInFile(project, node.userObject as AbstractNode)
-        openDetection(node.userObject as AbstractNode)
+        openFinding(node.userObject as AbstractNode, openSource = true)
     }
 
     private fun showContextMenu(e: MouseEvent) {
@@ -114,21 +113,14 @@ class TreeView(
         DetectionNodeContextMenu(this, project, selPath).showPopup(e)
     }
 
-    /** Called when a finding is picked in the tree; the owner decides what is shown for it. */
-    var onDetectionSelected: ((DetectionBase) -> Unit)? = null
+    /**
+     * Called when the user opens a finding from the tree; the owner decides what is shown for it.
+     * [openSource]: also open the source file (a click in the tree does, the context menu's card item does not).
+     */
+    var onOpenFinding: ((node: AbstractNode, openSource: Boolean) -> Unit)? = null
 
-    fun openDetection(node: AbstractNode) {
-        when (node) {
-            is SecretDetectionNode -> openDetection(node.detection)
-            is ScaDetectionNode -> openDetection(node.detection)
-            is IacDetectionNode -> openDetection(node.detection)
-            is SastDetectionNode -> openDetection(node.detection)
-            else -> return
-        }
-    }
-
-    fun openDetection(detection: DetectionBase) {
-        onDetectionSelected?.invoke(detection)
+    fun openFinding(node: AbstractNode, openSource: Boolean) {
+        onOpenFinding?.invoke(node, openSource)
     }
 
     private fun getSeverityWeight(severity: String): Int {
