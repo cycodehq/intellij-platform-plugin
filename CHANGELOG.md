@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-21
+
+- Increase required CLI version to 3.29.1
+
 ## [3.2.1] - 2026-11-30
 
 - Increase required CLI version to 3.28.3
